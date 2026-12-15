@@ -110,7 +110,7 @@ pluginManagement {
 
 ## Building from Source
 
-You will need Java 17 to build CXF Codegen.
+You will need Java 25 to build CXF Codegen.
 
 > [!TIP]
 > A compatible Java installation will automatically be downloaded by Gradle if you do not have one.
