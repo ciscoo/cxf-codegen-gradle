@@ -1,7 +1,7 @@
-import io.mateo.build.ProcessExamples
+import io.mateo.gradle.ProcessExamples
 
 plugins {
-    `java-library-conventions`
+    id("java-library-conventions")
     alias(libs.plugins.spotless)
 }
 

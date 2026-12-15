@@ -10,14 +10,18 @@ spotless {
     }
 }
 
+val libsCatalog = versionCatalogs.named("libs")
+
 pluginManager.withPlugin("java") {
     spotless {
         java {
+            targetExclude("**/build/**/*.java")
             licenseHeaderFile(rootProject.file("src/spotless/apache-license-2.0.java"), "(package|import|open|module)")
             removeUnusedImports()
             trimTrailingWhitespace()
             endWithNewline()
-            palantirJavaFormat()
+            val openJavaFormat = libsCatalog.findLibrary("openJavaFormat").orElseThrow().get()
+            palantirJavaFormat(openJavaFormat.version).groupArtifact("${openJavaFormat.group}:${openJavaFormat.name}")
         }
     }
 }

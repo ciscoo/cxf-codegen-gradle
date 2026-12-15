@@ -1,5 +1,5 @@
 plugins {
-    `code-style-conventions`
+    id("code-style-conventions")
 }
 
 defaultTasks("build")

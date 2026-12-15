@@ -1,5 +1,5 @@
 plugins {
-    `java-library-conventions`
+    id("java-library-conventions")
     jacoco
     `java-gradle-plugin`
     `maven-publish`
@@ -31,7 +31,7 @@ dependencies {
 }
 
 val generateVersionAccessor =
-    tasks.register("generateVersionAccessor", io.mateo.build.GenerateVersionAccessor::class) {
+    tasks.register("generateVersionAccessor", io.mateo.gradle.VersionAccessorGenerator::class) {
         cxfVersion = libs.versions.cxf
         slf4jVersion = libs.versions.slf4j
     }

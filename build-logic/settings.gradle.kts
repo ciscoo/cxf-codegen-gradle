@@ -1,11 +1,8 @@
-pluginManagement {
+dependencyResolutionManagement {
     repositories {
         mavenCentral()
         gradlePluginPortal()
     }
-}
-
-dependencyResolutionManagement {
     versionCatalogs {
         create("libs") {
             from(files("../gradle/libs.versions.toml"))
@@ -13,4 +10,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "buildSrc"
+rootProject.name = "build-logic"

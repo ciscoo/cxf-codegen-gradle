@@ -1,4 +1,4 @@
-package io.mateo.build;
+package io.mateo.gradle;
 
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.tasks.CacheableTask;

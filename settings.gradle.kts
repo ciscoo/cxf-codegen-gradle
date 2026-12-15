@@ -6,6 +6,8 @@ pluginManagement {
     includeBuild("build-logic-settings")
 }
 
+includeBuild("build-logic")
+
 plugins {
     id("publishing-conventions")
 }

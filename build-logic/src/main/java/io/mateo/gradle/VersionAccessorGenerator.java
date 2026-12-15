@@ -1,4 +1,4 @@
-package io.mateo.build;
+package io.mateo.gradle;
 
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
@@ -8,7 +8,6 @@ import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.file.ProjectLayout;
 import org.gradle.api.provider.Property;
 import org.gradle.api.tasks.Input;
-import org.gradle.api.tasks.Optional;
 import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.TaskAction;
 
@@ -17,10 +16,10 @@ import javax.lang.model.element.Modifier;
 import java.io.IOException;
 import java.util.List;
 
-public abstract class GenerateVersionAccessor extends DefaultTask {
+public abstract class VersionAccessorGenerator extends DefaultTask {
 
     @Inject
-    public GenerateVersionAccessor(ProjectLayout layout) {
+    public VersionAccessorGenerator(ProjectLayout layout) {
         getOutputDirectory().convention(layout.getBuildDirectory().dir("cxf-codegen-plugin-generated-sources"));
     }
 
@@ -30,7 +29,6 @@ public abstract class GenerateVersionAccessor extends DefaultTask {
     @Input
     public abstract Property<String> getSlf4jVersion();
 
-    @Optional
     @OutputDirectory
     public abstract DirectoryProperty getOutputDirectory();
 
