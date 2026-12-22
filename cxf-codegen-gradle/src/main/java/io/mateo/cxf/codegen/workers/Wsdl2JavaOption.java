@@ -191,7 +191,8 @@ public interface Wsdl2JavaOption extends Option {
     Property<String> getWsdlVersion();
 
     /**
-     * Specify catalog file to map the imported WSDL/schema.
+     * Specify catalog file to map the imported WSDL/schema. A relative path is resolved
+     * against the project directory.
      * @return catalog
      */
     @Input

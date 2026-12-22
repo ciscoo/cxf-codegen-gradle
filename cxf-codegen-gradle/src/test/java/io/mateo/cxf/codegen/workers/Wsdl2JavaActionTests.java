@@ -162,10 +162,112 @@ class Wsdl2JavaActionTests {
                 "-d",
                 this.outputDirectory.toString(),
                 "-catalog",
-                "foo",
+                projectPath("foo"),
                 this.wsdl.toAbsolutePath().toString());
 
         Iterable<String> actual = getTestArguments(option -> option.getCatalog().set("foo"));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void emptyCatalogIsPassedUnchanged() {
+        List<String> expected = List.of(
+                "-d",
+                this.outputDirectory.toString(),
+                "-catalog",
+                "",
+                this.wsdl.toAbsolutePath().toString());
+
+        Iterable<String> actual = getTestArguments(option -> option.getCatalog().set(""));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlIsResolvedAndKeepsRelativeWsdlLocation() {
+        List<String> expected = List.of(
+                "-d",
+                this.outputDirectory.toString(),
+                "-wsdlLocation",
+                "file:wsdls/calculator.wsdl",
+                projectPath("wsdls/calculator.wsdl"));
+
+        Iterable<String> actual = getTestArguments(option -> option.getWsdl().set("wsdls/calculator.wsdl"));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlKeepsConfiguredWsdlLocation() {
+        List<String> expected = List.of(
+                "-d",
+                this.outputDirectory.toString(),
+                "-wsdlLocation",
+                "classpath:wsdls/calculator.wsdl",
+                projectPath("wsdls/calculator.wsdl"));
+
+        Iterable<String> actual = getTestArguments(option -> {
+            option.getWsdl().set("wsdls/calculator.wsdl");
+            option.getWsdlLocation().set("classpath:wsdls/calculator.wsdl");
+        });
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlKeepsWsdlLocationFromExtraArgs() {
+        List<String> expected = List.of(
+                "-d",
+                this.outputDirectory.toString(),
+                "-wsdlLocation",
+                "classpath:wsdls/calculator.wsdl",
+                projectPath("wsdls/calculator.wsdl"));
+
+        Iterable<String> actual = getTestArguments(option -> {
+            option.getWsdl().set("wsdls/calculator.wsdl");
+            option.getExtraArgs().set(List.of("-wsdlLocation", "classpath:wsdls/calculator.wsdl"));
+        });
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlWithBackslashesUsesForwardSlashesInWsdlLocation() {
+        List<String> expected = List.of(
+                "-d",
+                this.outputDirectory.toString(),
+                "-wsdlLocation",
+                "file:wsdls/calculator.wsdl",
+                projectPath("wsdls/calculator.wsdl"));
+
+        Iterable<String> actual = getTestArguments(option -> option.getWsdl().set("wsdls\\calculator.wsdl"));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlListDoesNotSetWsdlLocation() {
+        List<String> expected =
+                List.of("-d", this.outputDirectory.toString(), "-wsdlList", projectPath("wsdls/list.txt"));
+
+        Iterable<String> actual = getTestArguments(option -> {
+            option.getWsdl().set("wsdls/list.txt");
+            option.getWsdlList().set(true);
+        });
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void relativeWsdlListFromExtraArgsDoesNotSetWsdlLocation() {
+        List<String> expected =
+                List.of("-d", this.outputDirectory.toString(), "-wsdlList", projectPath("wsdls/list.txt"));
+
+        Iterable<String> actual = getTestArguments(option -> {
+            option.getWsdl().set("wsdls/list.txt");
+            option.getExtraArgs().set(List.of("-wsdlList"));
+        });
 
         assertThat(actual).containsExactlyElementsOf(expected);
     }
@@ -529,6 +631,10 @@ class Wsdl2JavaActionTests {
         assertThatExceptionOfType(IllegalStateException.class)
                 .isThrownBy(() -> getTestArguments(option -> option.getWsdl().unset()))
                 .withMessage("Cannot query the value of property 'wsdl' because it has no value available.");
+    }
+
+    private String projectPath(String path) {
+        return this.project.getProjectDir().toPath().resolve(path).toString();
     }
 
     private List<String> getTestArguments(Consumer<Wsdl2JavaOption> configurer) {

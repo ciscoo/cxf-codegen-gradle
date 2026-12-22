@@ -16,6 +16,7 @@
 package io.mateo.cxf.codegen.workers;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.apache.cxf.tools.common.ToolContext;
 import org.apache.cxf.tools.wsdlto.WSDLToJava;
@@ -94,7 +95,9 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
         }
         if (option.getCatalog().isPresent()) {
             arguments.add("-catalog");
-            arguments.add(option.getCatalog().get());
+            arguments.add(Locations.resolve(
+                    getParameters().getProjectDirectory().get(),
+                    option.getCatalog().get()));
         }
         if (option.getExtendedSoapHeaders().isPresent()
                 && option.getExtendedSoapHeaders().get()) {
@@ -161,6 +164,14 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
         if (option.getWsdlLocation().isPresent()) {
             arguments.add("-wsdlLocation");
             arguments.add(option.getWsdlLocation().get());
+        } else if (!option.getWsdlList().getOrElse(false)
+                && Collections.disjoint(
+                        option.getExtraArgs().getOrElse(List.of()), List.of("-wsdlList", "-wsdlLocation"))
+                && Locations.isRelativePath(option.getWsdl().get())) {
+            // CXF derives the default wsdlLocation from the wsdl argument; keep it relative, as with the Task API.
+            // Not with wsdlList, as CXF would use it for every listed WSDL.
+            arguments.add("-wsdlLocation");
+            arguments.add("file:" + option.getWsdl().get().replace('\\', '/'));
         }
         if (option.getWsdlList().isPresent() && option.getWsdlList().get()) {
             arguments.add("-wsdlList");
@@ -207,7 +218,8 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
                 arguments.add(sb.toString());
             }
         }
-        arguments.add(option.getWsdl().get());
+        arguments.add(Locations.resolve(
+                getParameters().getProjectDirectory().get(), option.getWsdl().get()));
         return List.copyOf(arguments);
     }
 }

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+- Resolve relative `wsdl` and `catalog` paths against the project directory when using the Worker API.
+
 ## [3.0.0](https://github.com/ciscoo/cxf-codegen-gradle/milestone/18?closed=1) - 2026-07-31
 
 - Overhaul documentation with VitePress.
