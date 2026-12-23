@@ -10,7 +10,7 @@
     <tr>
       <td><code>Property&lt;String&gt;</code></td>
       <td><code>wsdl</code></td>
-      <td>The WSDL to process. The value can either be a direct path to a file on a local system or URL to a remote file.</td>
+      <td>The WSDL to process. The value can either be a direct path to a file on a local system or URL to a remote file. A relative path is resolved against the project directory.</td>
     </tr>
     <tr>
       <td><code>DirectoryProperty</code></td>

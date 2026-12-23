@@ -38,7 +38,7 @@ public interface Option extends Named {
 
     /**
      * The WSDL to process. The value can either be a direct path to a file on a local system
-     * or URL to a remote file.
+     * or URL to a remote file. A relative path is resolved against the project directory.
      * @return wsdl file
      */
     @Input

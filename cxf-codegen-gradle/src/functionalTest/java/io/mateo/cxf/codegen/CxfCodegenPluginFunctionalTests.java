@@ -140,6 +140,26 @@ class CxfCodegenPluginFunctionalTests {
     }
 
     @TestTemplate
+    void javaSourceGenerationFromRelativeWsdlAndCatalogWorkers(GradleBuild gradleBuild) {
+        BuildResult result = gradleBuild.build("-Pio.mateo.cxf-codegen.workers=true", "wsdl2java");
+
+        assertThat(result.task(":wsdl2java"))
+                .isNotNull()
+                .extracting(BuildTask::getOutcome)
+                .isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(gradleBuild.getProjectDir())
+                .satisfies(projectDir -> assertThat(projectDir.resolve(Path.of(
+                                "build",
+                                "calculator-wsdl2java-generated-sources",
+                                "org",
+                                "tempuri",
+                                "Calculator.java")))
+                        .content()
+                        .contains("\"file:wsdls/calculatorRemoteXsd.wsdl\"")
+                        .doesNotContain("file:/"));
+    }
+
+    @TestTemplate
     void generatedJavaIsNotAddedToMainWhenConfiguredFalse(GradleBuild gradleBuild) {
         BuildResult result = gradleBuild.build("verify");
 
@@ -173,6 +193,20 @@ class CxfCodegenPluginFunctionalTests {
                 assertThat(generatedFiles).containsExactlyInAnyOrderElementsOf(expectedFiles);
             }
         });
+    }
+
+    @TestTemplate
+    void jsSourceGenerationFromRelativeWsdlWorkers(GradleBuild gradleBuild) {
+        BuildResult result = gradleBuild.build("-Pio.mateo.cxf-codegen.workers=true", "wsdl2js");
+
+        assertThat(result.task(":wsdl2js"))
+                .isNotNull()
+                .extracting(BuildTask::getOutcome)
+                .isEqualTo(TaskOutcome.SUCCESS);
+        assertThat(gradleBuild.getProjectDir())
+                .satisfies(projectDir -> assertThat(projectDir.resolve(
+                                Path.of("build", "calculator-wsdl2js-generated-sources", "Calculator.js")))
+                        .exists());
     }
 
     @TestTemplate

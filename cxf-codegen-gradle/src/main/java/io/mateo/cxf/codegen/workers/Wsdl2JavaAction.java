@@ -94,7 +94,9 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
         }
         if (option.getCatalog().isPresent()) {
             arguments.add("-catalog");
-            arguments.add(option.getCatalog().get());
+            arguments.add(Locations.resolve(
+                    getParameters().getProjectDirectory().get(),
+                    option.getCatalog().get()));
         }
         if (option.getExtendedSoapHeaders().isPresent()
                 && option.getExtendedSoapHeaders().get()) {
@@ -161,6 +163,10 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
         if (option.getWsdlLocation().isPresent()) {
             arguments.add("-wsdlLocation");
             arguments.add(option.getWsdlLocation().get());
+        } else if (shouldKeepRelativeWsdlLocation(option)) {
+            // Same value as CXF generates with the Task API.
+            arguments.add("-wsdlLocation");
+            arguments.add("file:" + option.getWsdl().get().replace('\\', '/'));
         }
         if (option.getWsdlList().isPresent() && option.getWsdlList().get()) {
             arguments.add("-wsdlList");
@@ -207,7 +213,21 @@ public abstract class Wsdl2JavaAction implements WorkAction<CodegenParameters> {
                 arguments.add(sb.toString());
             }
         }
-        arguments.add(option.getWsdl().get());
+        arguments.add(Locations.resolve(
+                getParameters().getProjectDirectory().get(), option.getWsdl().get()));
         return List.copyOf(arguments);
+    }
+
+    // Without an explicit wsdlLocation, CXF would use the resolved absolute WSDL path.
+    static boolean shouldKeepRelativeWsdlLocation(Wsdl2JavaOption option) { // package private for testing
+        // With -wsdlList, wsdl is a list file, and CXF would use one wsdlLocation for every WSDL in it.
+        if (option.getWsdlList().getOrElse(false)) {
+            return false;
+        }
+        List<String> extraArgs = option.getExtraArgs().getOrElse(List.of());
+        if (extraArgs.contains("-wsdlList") || extraArgs.contains("-wsdlLocation")) {
+            return false;
+        }
+        return Locations.isRelativePath(option.getWsdl().get());
     }
 }

@@ -84,7 +84,8 @@ public abstract class Wsdl2JsAction implements WorkAction<CodegenParameters> {
         if (option.getQuiet().isPresent() && option.getQuiet().get()) {
             arguments.add("-quiet");
         }
-        arguments.add(option.getWsdl().get());
+        arguments.add(Locations.resolve(
+                getParameters().getProjectDirectory().get(), option.getWsdl().get()));
         return arguments;
     }
 }

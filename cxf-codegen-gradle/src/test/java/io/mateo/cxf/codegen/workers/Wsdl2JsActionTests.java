@@ -137,6 +137,28 @@ class Wsdl2JsActionTests {
         assertThat(actual).containsExactlyElementsOf(expected);
     }
 
+    @Test
+    void relativeWsdlIsResolvedAgainstProjectDirectory() {
+        var expected = List.of("-d", this.outputDirectory.toString(), projectPath("wsdls/calculator.wsdl"));
+
+        var actual = getTestArguments(options -> options.getWsdl().set("wsdls/calculator.wsdl"));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    @Test
+    void wsdlUrlOnly() {
+        var expected = List.of("-d", this.outputDirectory.toString(), "https://example.com/example?wsdl");
+
+        var actual = getTestArguments(options -> options.getWsdl().set("https://example.com/example?wsdl"));
+
+        assertThat(actual).containsExactlyElementsOf(expected);
+    }
+
+    private String projectPath(String path) {
+        return this.project.getProjectDir().toPath().resolve(path).toString();
+    }
+
     private List<String> getTestArguments(Consumer<Wsdl2JsOption> configurer) {
         Consumer<Wsdl2JsOption> setWsdl =
                 option -> option.getWsdl().set(this.wsdl.toAbsolutePath().toString());
