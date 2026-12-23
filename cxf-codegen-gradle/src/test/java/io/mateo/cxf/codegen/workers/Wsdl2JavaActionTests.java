@@ -633,6 +633,76 @@ class Wsdl2JavaActionTests {
                 .withMessage("Cannot query the value of property 'wsdl' because it has no value available.");
     }
 
+    @Test
+    void keepsRelativeWsdlLocationForRelativeWsdl() {
+        boolean actual = shouldKeepRelativeWsdlLocation(option -> {});
+
+        assertThat(actual).isTrue();
+    }
+
+    @Test
+    void keepsRelativeWsdlLocationWhenWsdlListIsFalse() {
+        boolean actual =
+                shouldKeepRelativeWsdlLocation(option -> option.getWsdlList().set(false));
+
+        assertThat(actual).isTrue();
+    }
+
+    @Test
+    void keepsRelativeWsdlLocationWithUnrelatedExtraArgs() {
+        boolean actual =
+                shouldKeepRelativeWsdlLocation(option -> option.getExtraArgs().set(List.of("-verbose")));
+
+        assertThat(actual).isTrue();
+    }
+
+    @Test
+    void doesNotKeepRelativeWsdlLocationWhenWsdlListIsTrue() {
+        boolean actual =
+                shouldKeepRelativeWsdlLocation(option -> option.getWsdlList().set(true));
+
+        assertThat(actual).isFalse();
+    }
+
+    @Test
+    void doesNotKeepRelativeWsdlLocationWithWsdlListInExtraArgs() {
+        boolean actual =
+                shouldKeepRelativeWsdlLocation(option -> option.getExtraArgs().set(List.of("-wsdlList")));
+
+        assertThat(actual).isFalse();
+    }
+
+    @Test
+    void doesNotKeepRelativeWsdlLocationWithWsdlLocationInExtraArgs() {
+        boolean actual = shouldKeepRelativeWsdlLocation(
+                option -> option.getExtraArgs().set(List.of("-wsdlLocation", "classpath:wsdls/calculator.wsdl")));
+
+        assertThat(actual).isFalse();
+    }
+
+    @Test
+    void doesNotKeepRelativeWsdlLocationForAbsoluteWsdl() {
+        boolean actual = shouldKeepRelativeWsdlLocation(
+                option -> option.getWsdl().set(this.wsdl.toAbsolutePath().toString()));
+
+        assertThat(actual).isFalse();
+    }
+
+    @Test
+    void doesNotKeepRelativeWsdlLocationForWsdlUrl() {
+        boolean actual =
+                shouldKeepRelativeWsdlLocation(option -> option.getWsdl().set("https://example.com/example?wsdl"));
+
+        assertThat(actual).isFalse();
+    }
+
+    private boolean shouldKeepRelativeWsdlLocation(Consumer<Wsdl2JavaOption> configurer) {
+        var option = this.project.getObjects().newInstance(Wsdl2JavaOption.class, "test");
+        option.getWsdl().set("wsdls/calculator.wsdl");
+        configurer.accept(option);
+        return Wsdl2JavaAction.shouldKeepRelativeWsdlLocation(option);
+    }
+
     private String projectPath(String path) {
         return this.project.getProjectDir().toPath().resolve(path).toString();
     }
