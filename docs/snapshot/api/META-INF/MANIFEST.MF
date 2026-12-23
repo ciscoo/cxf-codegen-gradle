@@ -2,7 +2,7 @@ Manifest-Version: 1.0
 Automatic-Module-Name: io.mateo.cxf.codegen
 Created-By: 25.0.5.1 (Eclipse Adoptium 25.0.5.1+2-LTS)
 Implementation-Title: CXF Codegen
-Implementation-Version: 3.0.1-SNAPSHOT
+Implementation-Version: 3.1.0-SNAPSHOT
 Specification-Title: CXF Codegen
-Specification-Version: 3.0.1-SNAPSHOT
+Specification-Version: 3.1.0-SNAPSHOT
 
